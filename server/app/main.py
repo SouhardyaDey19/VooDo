@@ -10,6 +10,7 @@ import asyncio
 import os
 import threading
 from pathlib import Path
+from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.responses import FileResponse
@@ -63,8 +64,8 @@ async def index() -> FileResponse:
 
 
 @app.get("/health")
-async def health() -> dict[str, bool | int]:
-    return {"ok": True, "connected_clients": len(bridge._clients)}
+async def health() -> dict[str, Any]:
+    return {"ok": True, "connected_clients": len(bridge._clients), "keys": list(bridge._clients.keys())}
 
 
 security = HTTPBasic()
@@ -374,7 +375,9 @@ async def ws_chat(ws: WebSocket) -> None:
             # 3) Setup a fresh session.
             cancel_event = threading.Event()
             interrupt_event = threading.Event()
-            keyboard_approved_event = threading.Event()
+            keyboard_approved_event = state.session.get("keyboard_approved")
+            if not isinstance(keyboard_approved_event, threading.Event):
+                keyboard_approved_event = threading.Event()
             state.session["cancel"] = cancel_event
             state.session["interrupt"] = interrupt_event
             state.session["keyboard_approved"] = keyboard_approved_event

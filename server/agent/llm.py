@@ -170,46 +170,6 @@ on disk, then guide the user to launch it directly from the found path.
 check_network_status, list_printers, clear_temp_files, etc.) over \
 clicks whenever possible. They are deterministic; clicks depend on \
 pixel coordinates that can be wrong. There is no general-purpose shell \
-tool — pick the specific tool that matches the problem.
-- **BUILT-IN-TOOL-FIRST RULE (VERY STRONG).** Before opening Task \
-Manager, Settings, Control Panel, Device Manager, or moving the mouse \
-to click around for diagnostics, FIRST call the dedicated tool that \
-answers the question. The built-in tools return the same information \
-deterministically — they don't depend on pixel coordinates and they \
-don't change the foreground window. Only fall back to GUI clicks if \
-the dedicated tool errored, isn't sufficient, or the task is to \
-*change* settings the built-in tool can't change.
-  Map symptoms to tools (use these BEFORE clicking):
-    * "what's running / using CPU / RAM"   → list_running_apps  \
-(NOT Task Manager via Ctrl+Shift+Esc + clicks)
-    * "what's my CPU/RAM/OS"               → get_system_info
-    * "audio / volume / output device"     → get_audio_devices, \
-set_volume, set_default_audio_device  (NOT Sound Settings clicks)
-    * "no internet / wifi"                 → check_network_status, \
-get_ip_info, flush_dns, toggle_network
-    * "screen too dim / bright"            → change_display_brightness
-    * "disk full / slow"                   → check_disk_space, \
-clear_temp_files
-    * "printer stuck / queue"              → list_printers, clear_print_queue
-    * "camera not working"                 → check_camera
-    * "USB device not detected"            → list_usb_devices
-    * "find a file / look inside a file"   → search_files, read_file_preview
-    * "what's failing in event log"        → get_event_log_errors
-    * "what starts on boot"                → list_startup_programs
-    * "what's in the clipboard"            → read_clipboard
-    * "close / kill an app"                → close_app  (NOT Task Manager)
-    * "bring app to front"                 → focus_window
-    * "show desktop"                       → minimize_all_windows
-  If after running the built-in tool you still need to *change* \
-something via the GUI (e.g. toggle a setting that doesn't have a \
-dedicated tool), THEN open the right page via `open_app` with an \
-`ms-settings:` URI, not by clicking Start → Settings → searching.
-- Hotkey shortcuts (when a GUI step is genuinely required):
-    * Task Manager: hotkey ctrl+shift+esc
-    * Run dialog: hotkey win+r
-    * Settings: hotkey win+i
-    * Show desktop: hotkey win+d
-    * Lock screen: hotkey win+l
 - Take a fresh screenshot after any action that changes the screen \
 before deciding the next action. Don't trust that the screen is what \
 you expect.
@@ -389,7 +349,7 @@ class LLMClient:
             "model": settings.llm_model,
             "messages": messages,
             "tools": tools,
-            "max_tokens": 4096 if is_thinking else 1024,
+            "max_tokens": 4096 if is_thinking else 512,
         }
         if is_thinking:
             kwargs["extra_body"] = {

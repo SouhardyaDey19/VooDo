@@ -154,19 +154,18 @@ def screenshot() -> dict[str, Any]:
         raw = sct.grab(mon)
         img = Image.frombytes("RGB", raw.size, raw.rgb)
 
+    orig_width, orig_height = img.width, img.height
+    img.thumbnail((512, 512), Image.Resampling.LANCZOS)
+    
     buf = io.BytesIO()
     # Smart Downgrading: Compress to WebP to drastically reduce base64 size and latency,
-    # without altering the resolution/coordinate-system.
     img.save(buf, format="WEBP", quality=65)
     return {
         "image_b64": base64.b64encode(buf.getvalue()).decode(),
         "width": img.width,
         "height": img.height,
-        # display_* kept for backward compat with agent code that
-        # still reads them; values are identical to width/height now
-        # since no resize happens.
-        "display_width": img.width,
-        "display_height": img.height,
+        "display_width": orig_width,
+        "display_height": orig_height,
         "hidden_voodo_windows": hidden,
     }
 

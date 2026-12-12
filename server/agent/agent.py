@@ -93,6 +93,7 @@ def _trim_old_screenshots(messages: list[dict], keep_last: int = 3) -> None:
 def run_agent(
     message: UserMessage,
     emit: EmitFn = _print_emit,
+    
     *,
     mock_llm: bool = False,
     skip_db: bool = False,
@@ -123,6 +124,7 @@ def run_agent(
     # 0. Preflight: executor connected. The LLM provider (OpenRouter) is
     # hit lazily on first chat call — no upfront probe.
     from server.app.bridge import bridge
+    print(f"DEBUG: run_agent client_id={client_id!r}, keys={list(bridge._clients.keys())}")
     if not bridge.is_connected(client_id):
         msg = (
             "No Windows executor is connected. Run client/scripts/dev_all.ps1 "

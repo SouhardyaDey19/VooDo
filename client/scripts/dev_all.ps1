@@ -76,7 +76,7 @@ if (-not $NoBrowser) {
     # Launch the chat UI in the browser. It will restore the last active chat.
     $url = "$http/"
     Ok "opening chat UI: $url"
-    Start-Process $url
+    try { Start-Process $url -ErrorAction Stop } catch { Log "Could not open browser automatically: $_" }
 }
 
 # --- 3. Start the executor (long-lived, auto-reconnects) ---
